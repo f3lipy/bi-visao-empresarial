@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <strong>Plataforma unificada de Business Intelligence com três sistemas integrados (Empresarial, Jurídico e Contábil), assistente de IA com Gemini e checkout Stripe, responsiva e instalável (PWA).</strong>
+  <strong>Plataforma unificada de Business Intelligence com três sistemas integrados (Empresarial, Jurídico e Contábil), responsiva e instalável (PWA).</strong>
 </p>
 
 <p align="center">
@@ -15,8 +15,6 @@
   <img src="https://img.shields.io/badge/Express-4.21.2-000000?style=flat-square&logo=express&logoColor=white" alt="Express" />
   <img src="https://img.shields.io/badge/Tailwind_CSS-4.3.3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
   <img src="https://img.shields.io/badge/Firebase-13.5.1-FFCA28?style=flat-square&logo=firebase&logoColor=black" alt="Firebase" />
-  <img src="https://img.shields.io/badge/Gemini_AI-%40google%2Fgenai-4285F4?style=flat-square&logo=google&logoColor=white" alt="Gemini AI" />
-  <img src="https://img.shields.io/badge/Stripe-Checkout-635BFF?style=flat-square&logo=stripe&logoColor=white" alt="Stripe" />
   <img src="https://img.shields.io/badge/PWA-Instalável-0F172A?style=flat-square" alt="PWA" />
   <img src="https://img.shields.io/badge/Licença-Proprietária-B45309?style=flat-square" alt="Licença Proprietária" />
 </p>
@@ -33,11 +31,9 @@
   - [3. BI Visão Contábil (`#/contabil`)](#3-bi-visão-contábil-contabil)
 - [Recursos transversais](#recursos-transversais)
   - [4. Autenticação, contas reais e modo demonstração](#4-autenticação-contas-reais-e-modo-demonstração)
-  - [5. Assistente Visão (Gemini) — Suporte, Análise Pro e Licença Prioritária](#5-assistente-visão-gemini--suporte-análise-pro-e-licença-prioritária)
-  - [6. Pagamentos online com Stripe Checkout](#6-pagamentos-online-com-stripe-checkout)
-  - [7. Responsividade multi-dispositivo e PWA](#7-responsividade-multi-dispositivo-e-pwa)
+  - [5. Responsividade multi-dispositivo e PWA](#5-responsividade-multi-dispositivo-e-pwa)
 - [Arquitetura e métodos utilizados](#arquitetura-e-métodos-utilizados)
-  - [Servidor Express + Vite e integração Gemini](#servidor-express--vite-e-integração-gemini)
+  - [Servidor Express + Vite](#servidor-express--vite)
   - [Motor analítico em memória (`dataEngine.ts`)](#motor-analítico-em-memória-dataenginets)
   - [Segurança e regras do Firestore (`firestore.rules`)](#segurança-e-regras-do-firestore-firestorerules)
   - [Isolamento de workspaces e persistência](#isolamento-de-workspaces-e-persistência)
@@ -60,7 +56,7 @@ A **Suíte BI Visão** reúne três sistemas completos de gestão e inteligênci
 - **BI Visão Jurídica (`#/juridico`)**: ambiente voltado a advogados e escritórios de advocacia, com controle de processos (CNJ), agenda de audiências, calculadora automática de prazos e gestão de clientes.
 - **BI Visão Contábil (`#/contabil`)**: ambiente dedicado a contadores e escritórios contábeis, com painel de obrigações acessórias, simulador tributário rápido, checklist de fechamento mensal em 6 etapas e controle de honorários por regime.
 
-A plataforma combina produtividade imediata no navegador, isolamento estrito entre usuários reais e modo demonstração efêmero, suporte assistido por inteligência artificial (Gemini), monetização server-side via Stripe Checkout e instalação multiplataforma como **PWA**.
+A plataforma combina produtividade imediata no navegador, isolamento estrito entre usuários reais e modo demonstração efêmero e instalação multiplataforma como **PWA**.
 
 ---
 
@@ -76,7 +72,7 @@ Todos os sistemas operam sob o mesmo domínio utilizando roteamento por hash (`#
   - **Canto inferior esquerdo**: acesso ao **BI Visão Jurídica** (ou retorno ao **BI Visão Empresarial** quando já estiver em outro módulo).
   - **Centro do rodapé**: assinatura institucional `Desenvolvido por // F3LIPY // Contato: F3LIPY@PROTON.ME`.
   - **Canto inferior direito**: acesso ao **BI Visão Contábil** (ou alternância para o **BI Visão Jurídica** a partir do módulo contábil), enquanto o botão **Instalar app** fica posicionado no **canto superior direito**.
-- **Alternância contínua pós-login**: dentro de qualquer módulo, os atalhos no rail lateral, cabeçalho, barra inferior (desktop e mobile) permitem navegar entre **Empresarial**, **Jurídica** e **Contábil** mantendo a mesma sessão autenticada e o histórico do assistente.
+- **Alternância contínua pós-login**: dentro de qualquer módulo, os atalhos no rail lateral, cabeçalho e barra inferior (desktop e mobile) permitem navegar entre **Empresarial**, **Jurídica** e **Contábil** mantendo a mesma sessão autenticada.
 
 ---
 
@@ -150,29 +146,9 @@ Interface em **verde-floresta (`#132322`) + esmeralda/teal (`#0F766E`)** organiz
   - **E-mail**: `demo@visaoempresarial.com.br` · **Senha**: `Demo@123` (fixa)
   - Qualquer edição durante o uso da conta demo existe apenas em memória e nunca é persistida ao sair.
 
-### 5. Assistente Visão (Gemini) — Suporte, Análise Pro e Licença Prioritária
+### 5. Responsividade multi-dispositivo e PWA
 
-Chatbot flutuante (`AssistantWidget`) disponível em toda a plataforma (incluindo telas de entrada e os três módulos), mantendo o histórico da conversa ao alternar entre sistemas:
-
-- **Aba `Suporte`**: assistência guiada baseada no conhecimento completo dos módulos (importação, filtragem cruzada, prazos, simulador tributário, fechamento mensal, exportação e PWA), **sem enviar dados privados do usuário**.
-- **Aba `Análise Pro` (modo pago controlado no servidor)**: gera resumos executivos, diagnósticos e alertas acionáveis sobre um resumo compacto e seguro dos dados atualmente carregados no módulo ativo (`assistantContext.ts`).
-- **Modos de liberação validados exclusivamente no servidor**:
-  1. **Pagamento online via Stripe Checkout** (`paid`);
-  2. **Código de acesso Pro** validado em tempo constante (`PRO_ACCESS_CODE`);
-  3. **Lista de e-mails autorizados** (`PRO_ALLOWED_EMAILS`);
-  4. **Licença Prioritária**: reconhecimento automático no servidor para o titular da conta verificada e lista configurável (`PRO_PRIORITY_EMAILS`), oferecendo limite ampliado de requisições (`60 req/min`), nível de raciocínio aprofundado no Gemini (`medium`) e identificação **Licença Prioritária** no cabeçalho do assistente.
-
-### 6. Pagamentos online com Stripe Checkout
-
-Integração completa server-side utilizando o SDK oficial `stripe`:
-
-- **`POST /api/payments/create-checkout-session`**: cria sessões de pagamento em `pt-BR` no **Stripe Checkout** (aceitando cartão, Pix e carteiras habilitadas na conta Stripe), com suporte automático a **pagamento avulso (BRL)** ou **assinatura recorrente** quando `STRIPE_PRO_PRICE_ID` aponta para um preço recorrente.
-- **`GET /api/payments/verify-session`**: valida diretamente na API do Stripe o `payment_status === 'paid'` e a titularidade da sessão antes de emitir o token Pro assinado com HMAC-SHA256.
-- **`POST /api/payments/webhook`**: endpoint com leitura de corpo bruto (`express.raw`) antes do parser JSON para validar a assinatura `stripe-signature`, liberando acessos assíncronos (como Pix) e revogando automaticamente acessos em casos de reembolso (`charge.refunded`) ou cancelamento (`customer.subscription.deleted`).
-
-### 7. Responsividade multi-dispositivo e PWA
-
-- **Layout adaptativo**: rail lateral em `md:`+, barra inferior fixa (`grid-cols-6`) em smartphones com `safe-area-inset-bottom`, gavetas deslizantes para inspetores e ajuste automático do botão flutuante do assistente acima das barras inferiores e rodapés.
+- **Layout adaptativo**: rail lateral em `md:`+, barra inferior fixa (`grid-cols-6`) em smartphones com `safe-area-inset-bottom`, gavetas deslizantes para inspetores e ajuste automático dos botões de ação.
 - **PWA completo (`vite-plugin-pwa` + Workbox)**: manifesto Web App, ícones `any` / `maskable` / `apple-touch-icon`, detecção de modo `standalone`, instruções para iOS/Safari e pré-cache estratégico.
 
 ---
@@ -183,23 +159,22 @@ Integração completa server-side utilizando o SDK oficial `stripe`:
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                        Camada de Interface (React 19 SPA)                   │
 │  AuthScreen (3 variantes) │ BI Empresarial │ BI Jurídica │ BI Contábil      │
-│  AssistantWidget │ Modais (Import/Export) │ PWAInstallButton                │
+│  Modais (Import/Export) │ PWAInstallButton                                  │
 └──────────────────────────┬──────────────────────────────┬───────────────────┘
                            │                              │
             ┌──────────────▼──────────────┐ ┌─────────────▼──────────────┐
             │   Servidor Express (server) │ │  Firebase Auth & Cloud     │
-            │ • Gemini Interactions API   │ │  Firestore                 │
-            │ • Stripe Checkout + Webhook │ │ • Google & Email/Password  │
-            │ • HMAC Tokens + Rate Limit  │ │ • /users/{uid} owner-only  │
-            │ • Vite Middleware (dev)     │ │ • firestore.rules + Schema │
+            │ • Vite Middleware (dev)     │ │  Firestore                 │
+            │ • Servir build dist/ (prod) │ │ • Google & Email/Password  │
+            │ • Fallback SPA              │ │ • /users/{uid} owner-only  │
+            │                             │ │ • firestore.rules + Schema │
             └─────────────────────────────┘ └────────────────────────────┘
 ```
 
-### Servidor Express + Vite e integração Gemini
+### Servidor Express + Vite
 
 - Em desenvolvimento, `server.ts` executa Express com `vite.middlewares` na porta `3000` (integrando o WebSocket de HMR ao servidor HTTP compartilhado ou silenciando chamadas de transporte quando `DISABLE_HMR=true`).
 - Em produção, serve os arquivos estáticos compilados em `dist/` com fallback SPA.
-- As chamadas ao modelo Gemini utilizam a API **Interactions** do `@google/genai` (`ai.interactions.create` com `store: false`), mantendo a chave `GEMINI_API_KEY` estritamente no servidor, com rate limiting em memória e sanitização de histórico e contexto.
 
 ### Motor analítico em memória (`dataEngine.ts`)
 
@@ -221,12 +196,12 @@ Cada conta real possui chaves isoladas no `localStorage` por módulo e por `user
 - **BI Visão Jurídica**: `bi_visao_juridica_user_${userId}_v1`
 - **BI Visão Contábil**: `bi_visao_contabil_user_${userId}_v1`
 
-Contas de demonstração e visitantes operam exclusivamente em memória, removendo proativamente chaves legadas de demonstração na inicialização e no logout. Tokens de acesso Pro também são mantidos exclusivamente na memória do estado React (`X-Pro-Token`), nunca gravados em `localStorage`.
+Contas de demonstração e visitantes operam exclusivamente em memória, removendo proativamente chaves legadas de demonstração na inicialização e no logout.
 
 ### Avaliação segura de fórmulas e resiliência
 
 - `evaluateFormulaOnRow` implementa um **parser descendente recursivo** próprio para expressões aritméticas com colunas calculadas (`+`, `-`, `*`, `/`, parênteses e `[Coluna]`), sem uso de `eval` ou `new Function`.
-- `ErrorBoundary` global na raiz (`src/main.tsx`), sanitização contra `javascript:` em URLs de checkout e renderização segura sem `dangerouslySetInnerHTML` no chatbot.
+- `ErrorBoundary` global na raiz (`src/main.tsx`).
 
 ---
 
@@ -242,8 +217,6 @@ Contas de demonstração e visitantes operam exclusivamente em memória, removen
 | **Recharts** | `^3.11.3` | Renderização interativa de gráficos SVG |
 | **Lucide React** | `^0.546.0` | Biblioteca de ícones |
 | **Firebase** | `^13.5.1` | Autenticação (Google + E-mail/Senha) e Cloud Firestore |
-| **Google GenAI SDK** | `^2.4.0` | Integração Gemini via Interactions API (`server.ts`) |
-| **Stripe Node SDK** | `^23.4.0` | Checkout, verificação de sessão e webhooks |
 | **vite-plugin-pwa** | `^2.0.0` | Manifesto Web App e Service Worker (Workbox) |
 | **ESLint + Security Rules** | `^10.17.0` / `^0.0.2` | Auditoria estática das regras do Firestore |
 
@@ -258,7 +231,7 @@ Contas de demonstração e visitantes operam exclusivamente em memória, removen
 
 ```text
 .
-├── server.ts                         # Servidor Express + Vite, API Gemini, Stripe Checkout e Webhook
+├── server.ts                         # Servidor Express + Vite (dev) e fallback SPA (prod)
 ├── index.html                        # Entrada HTML (pt-BR), metas PWA/iOS e fontes
 ├── package.json                      # Dependências e scripts npm
 ├── tsconfig.json                     # Configuração TypeScript
@@ -287,11 +260,9 @@ Contas de demonstração e visitantes operam exclusivamente em memória, removen
     │   └── sampleDatasets.ts         # Datasets determinísticos (Varejo Brasil e SaaS)
     ├── utils/
     │   ├── authDemo.ts               # Credencial demo única com salt + SHA-256
-    │   ├── dataEngine.ts             # Join estrela, filtros, agregações, parsers, fórmulas e export
-    │   └── assistantContext.ts       # Resumos seguros dos dados ativos para o modo Análise Pro
+    │   └── dataEngine.ts             # Join estrela, filtros, agregações, parsers, fórmulas e export
     ├── components/
     │   ├── AuthScreen.tsx            # Telas de entrada (Empresarial, Jurídica e Contábil)
-    │   ├── AssistantWidget.tsx       # Chatbot Gemini (Suporte, Análise Pro e checkout Stripe)
     │   ├── ReportCanvas.tsx          # Grade responsiva do relatório, filtros ativos e páginas
     │   ├── VisualRenderer.tsx        # Renderizador dos 9 tipos de visuais (Recharts + tabela/filtro)
     │   ├── RightInspector.tsx        # Painéis Visualizações e Dados (lateral / drawer mobile)
@@ -370,15 +341,8 @@ Consulte o arquivo `.env.example` para a lista completa de variáveis suportadas
 
 | Variável | Obrigatória | Descrição |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | Sim (para IA) | Chave da API Gemini utilizada exclusivamente no servidor pelo Assistente Visão |
-| `APP_URL` | Recomendada | URL base da aplicação usada nos redirecionamentos de retorno do Stripe Checkout |
-| `STRIPE_SECRET_KEY` | Para checkout | Chave secreta ou restrita do Stripe (`sk_...` ou `rk_...`) para criar e verificar sessões |
-| `STRIPE_PRO_PRICE_ID` | Opcional | ID de preço do Stripe (`price_...`); detecta automaticamente pagamento avulso ou assinatura |
-| `PRO_PRICE_CENTS` | Opcional | Valor padrão em centavos BRL quando `STRIPE_PRO_PRICE_ID` não é definido (padrão `2990` = R$ 29,90) |
-| `STRIPE_WEBHOOK_SECRET` | Opcional | Segredo de assinatura (`whsec_...`) para o endpoint `/api/payments/webhook` |
-| `PRO_ACCESS_CODE` | Opcional | Código de acesso alternativo validado no servidor para liberar o modo Análise Pro |
-| `PRO_ALLOWED_EMAILS` | Opcional | Lista separada por vírgulas de e-mails verificados com acesso Pro |
-| `PRO_PRIORITY_EMAILS` | Opcional | Lista separada por vírgulas de e-mails verificados com Licença Prioritária |
+| `PORT` | Opcional | Porta HTTP do servidor Express (padrão `3000`) |
+| `APP_URL` | Opcional | URL base onde a aplicação está hospedada |
 
 ---
 

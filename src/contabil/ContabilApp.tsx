@@ -30,7 +30,6 @@ import { ContabilClosing } from './ContabilClosing';
 import { ContabilCashflow } from './ContabilCashflow';
 import { ContabilClients } from './ContabilClients';
 import { ContabilProfile } from './ContabilProfile';
-import { buildContabilSummary } from '../utils/assistantContext';
 import { PWAInstallButton } from '../components/PWAInstallButton';
 
 interface ContabilAppProps {
@@ -40,7 +39,6 @@ interface ContabilAppProps {
   onOpenJuridico: () => void;
   onRequestAuth: (mode?: AuthMode) => void;
   onSignOut?: () => void;
-  onRegisterContextProvider?: (provider: () => string) => void;
 }
 
 function getContabilStorageKey(userId: string): string {
@@ -111,7 +109,6 @@ export const ContabilApp: React.FC<ContabilAppProps> = ({
   onOpenJuridico,
   onRequestAuth,
   onSignOut,
-  onRegisterContextProvider,
 }) => {
   const effectiveDemo = !session || isDemo;
   const ownerKey = session ? `${session.userId}:${isDemo ? 'demo' : 'real'}` : 'guest:demo';
@@ -123,12 +120,6 @@ export const ContabilApp: React.FC<ContabilAppProps> = ({
   const [activeView, setActiveView] = useState<ContabilView>('overview');
   const [showAccountMenu, setShowAccountMenu] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (onRegisterContextProvider) {
-      onRegisterContextProvider(() => buildContabilSummary(workspace));
-    }
-  }, [workspace, onRegisterContextProvider]);
 
   useEffect(() => {
     if (workspaceOwnerKey === ownerKey) return;

@@ -30,7 +30,6 @@ import { JuridicoDeadlines } from './JuridicoDeadlines';
 import { JuridicoCases } from './JuridicoCases';
 import { JuridicoClients } from './JuridicoClients';
 import { JuridicoProfile } from './JuridicoProfile';
-import { buildJuridicoSummary } from '../utils/assistantContext';
 import { PWAInstallButton } from '../components/PWAInstallButton';
 
 interface JuridicoAppProps {
@@ -40,7 +39,6 @@ interface JuridicoAppProps {
   onOpenContabil?: () => void;
   onRequestAuth: (mode?: AuthMode) => void;
   onSignOut?: () => void;
-  onRegisterContextProvider?: (provider: () => string) => void;
 }
 
 function getJuridicoStorageKey(userId: string): string {
@@ -111,7 +109,6 @@ export const JuridicoApp: React.FC<JuridicoAppProps> = ({
   onOpenContabil,
   onRequestAuth,
   onSignOut,
-  onRegisterContextProvider,
 }) => {
   const effectiveDemo = !session || isDemo;
   const ownerKey = session ? `${session.userId}:${isDemo ? 'demo' : 'real'}` : 'guest:demo';
@@ -123,12 +120,6 @@ export const JuridicoApp: React.FC<JuridicoAppProps> = ({
   const [activeView, setActiveView] = useState<JuridicoView>('overview');
   const [showAccountMenu, setShowAccountMenu] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (onRegisterContextProvider) {
-      onRegisterContextProvider(() => buildJuridicoSummary(workspace));
-    }
-  }, [workspace, onRegisterContextProvider]);
 
   // Reset isolated workspace when account or demo mode changes
   useEffect(() => {

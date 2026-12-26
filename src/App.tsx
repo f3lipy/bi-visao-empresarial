@@ -44,8 +44,6 @@ import { ExportModal } from './components/ExportModal';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { JuridicoApp } from './juridico/JuridicoApp';
 import { ContabilApp } from './contabil/ContabilApp';
-import { AssistantWidget, type AssistantModule } from './components/AssistantWidget';
-import { buildEmpresarialSummary } from './utils/assistantContext';
 import {
   auth,
   mapFirebaseAuthError,
@@ -130,15 +128,6 @@ export default function App() {
     resolveSystemFromHash
   );
   const [toast, setToast] = useState<string | null>(null);
-  const juridicoSummaryRef = useRef<(() => string) | null>(null);
-  const contabilSummaryRef = useRef<(() => string) | null>(null);
-
-  const registerJuridicoProvider = useCallback((fn: () => string) => {
-    juridicoSummaryRef.current = fn;
-  }, []);
-  const registerContabilProvider = useCallback((fn: () => string) => {
-    contabilSummaryRef.current = fn;
-  }, []);
 
   const openSystem = (next: 'empresarial' | 'juridico' | 'contabil') => {
     setActiveSystem(next);
@@ -700,24 +689,6 @@ export default function App() {
     }
   };
 
-  const getAssistantContext = useCallback((): string => {
-    if (activeSystem === 'juridico') {
-      return juridicoSummaryRef.current ? juridicoSummaryRef.current() : '';
-    }
-    if (activeSystem === 'contabil') {
-      return contabilSummaryRef.current ? contabilSummaryRef.current() : '';
-    }
-    if (session) {
-      return buildEmpresarialSummary(
-        workspace,
-        fullyFilteredRows,
-        joinedColumns,
-        crossFilters
-      );
-    }
-    return '';
-  }, [activeSystem, session, workspace, fullyFilteredRows, joinedColumns, crossFilters]);
-
   if (!authReady) {
     return (
       <div className="h-screen w-screen flex items-center justify-center bg-[#0F172A] text-white">
@@ -730,31 +701,6 @@ export default function App() {
       </div>
     );
   }
-
-  const isShowingEntryScreen = !session;
-
-  const assistantModule: AssistantModule =
-    activeSystem === 'juridico'
-      ? 'juridico'
-      : activeSystem === 'contabil'
-      ? 'contabil'
-      : session
-      ? 'empresarial'
-      : 'auth';
-
-  const assistantNode = (
-    <AssistantWidget
-      activeModule={assistantModule}
-      getContextSummary={getAssistantContext}
-      bottomOffsetClass={
-        isShowingEntryScreen
-          ? 'bottom-[82px] md:bottom-[68px]'
-          : activeSystem === 'empresarial'
-          ? 'bottom-[74px] md:bottom-[50px]'
-          : 'bottom-[74px] md:bottom-[20px]'
-      }
-    />
-  );
 
   if (activeSystem === 'juridico') {
     if (!session) {
@@ -771,29 +717,24 @@ export default function App() {
             onOpenEmpresarial={() => openSystem('empresarial')}
             onOpenContabil={() => openSystem('contabil')}
           />
-          {assistantNode}
         </div>
       );
     }
 
     return (
-      <>
-        <JuridicoApp
-          session={session}
-          isDemo={isDemoAccount(session)}
-          onBackToEmpresarial={() => openSystem('empresarial')}
-          onOpenContabil={() => openSystem('contabil')}
-          onRegisterContextProvider={registerJuridicoProvider}
-          onRequestAuth={(mode = 'login') => {
-            setAuthMode(mode);
-            void handleSignOut(mode);
-          }}
-          onSignOut={() => {
-            void handleSignOut('login');
-          }}
-        />
-        {assistantNode}
-      </>
+      <JuridicoApp
+        session={session}
+        isDemo={isDemoAccount(session)}
+        onBackToEmpresarial={() => openSystem('empresarial')}
+        onOpenContabil={() => openSystem('contabil')}
+        onRequestAuth={(mode = 'login') => {
+          setAuthMode(mode);
+          void handleSignOut(mode);
+        }}
+        onSignOut={() => {
+          void handleSignOut('login');
+        }}
+      />
     );
   }
 
@@ -812,29 +753,24 @@ export default function App() {
             onOpenEmpresarial={() => openSystem('empresarial')}
             onOpenJuridico={() => openSystem('juridico')}
           />
-          {assistantNode}
         </div>
       );
     }
 
     return (
-      <>
-        <ContabilApp
-          session={session}
-          isDemo={isDemoAccount(session)}
-          onBackToEmpresarial={() => openSystem('empresarial')}
-          onOpenJuridico={() => openSystem('juridico')}
-          onRegisterContextProvider={registerContabilProvider}
-          onRequestAuth={(mode = 'login') => {
-            setAuthMode(mode);
-            void handleSignOut(mode);
-          }}
-          onSignOut={() => {
-            void handleSignOut('login');
-          }}
-        />
-        {assistantNode}
-      </>
+      <ContabilApp
+        session={session}
+        isDemo={isDemoAccount(session)}
+        onBackToEmpresarial={() => openSystem('empresarial')}
+        onOpenJuridico={() => openSystem('juridico')}
+        onRequestAuth={(mode = 'login') => {
+          setAuthMode(mode);
+          void handleSignOut(mode);
+        }}
+        onSignOut={() => {
+          void handleSignOut('login');
+        }}
+      />
     );
   }
 
@@ -852,7 +788,6 @@ export default function App() {
           onOpenJuridico={() => openSystem('juridico')}
           onOpenContabil={() => openSystem('contabil')}
         />
-        {assistantNode}
       </div>
     );
   }
@@ -1331,8 +1266,6 @@ export default function App() {
           {toast}
         </div>
       )}
-
-      {assistantNode}
     </div>
   );
 }
