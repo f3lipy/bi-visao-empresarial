@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/Tailwind_CSS-4.3.3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
   <img src="https://img.shields.io/badge/Firebase-13.5.1-FFCA28?style=flat-square&logo=firebase&logoColor=black" alt="Firebase" />
   <img src="https://img.shields.io/badge/PWA-Instalável-0F172A?style=flat-square" alt="PWA" />
-  <img src="https://img.shields.io/badge/Licença-Proprietária-B45309?style=flat-square" alt="Licença Proprietária" />
+  <img src="https://img.shields.io/badge/Licença-MIT-0F766E?style=flat-square" alt="Licença MIT" />
 </p>
 
 ---
@@ -243,7 +243,7 @@ Contas de demonstração e visitantes operam exclusivamente em memória, removen
 ├── firestore.rules                   # Regras de segurança owner-only com default-deny
 ├── security_spec.md                  # Especificação de segurança da aplicação
 ├── metadata.json                     # Metadados e capacidades declaradas
-├── LICENSE                           # Licença Proprietária (Todos os Direitos Reservados)
+├── LICENSE                           # Licença Open Source (MIT)
 ├── public/                           # Ícones PWA, apple-touch-icon, favicon e assets públicos
 └── src/
     ├── main.tsx                      # Bootstrap do React envolvido por ErrorBoundary
@@ -362,7 +362,7 @@ Consulte o arquivo `.env.example` para a lista completa de variáveis suportadas
 
 ## Licença
 
-Este projeto é distribuído sob **Licença Proprietária — Todos os Direitos Reservados**. Consulte o arquivo [`LICENSE`](./LICENSE) para obter os termos completos de uso e licenciamento.
+Este projeto é código aberto (Open Source) distribuído sob a **Licença MIT**. Consulte o arquivo [`LICENSE`](./LICENSE) para obter os termos completos.
 
 ---
 
