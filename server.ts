@@ -1,11 +1,13 @@
 import 'dotenv/config';
 import { execFile } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import type { Request, Response } from 'express';
+import { runAnalyzeFallback, runPlsqlFallback } from './server/cientificaFallback.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -17,6 +19,51 @@ const PYTHON_ENGINE_PATH = path.resolve(PYTHON_DIR, 'cientifica_engine.py');
 const PLSQL_PACKAGE_PATH = path.resolve(PYTHON_DIR, 'plsql_analytics.sql');
 
 const ALLOWED_ACTIONS = new Set(['analyze', 'plsql', 'notebook']);
+
+const PYTHON_CANDIDATES = [
+  process.env.PYTHON_BIN,
+  'python3',
+  '/usr/bin/python3',
+  '/usr/local/bin/python3',
+  '/opt/homebrew/bin/python3',
+  'python3.12',
+  'python3.11',
+  'python3.10',
+  'python',
+].filter((candidate): candidate is string => Boolean(candidate && candidate.trim()));
+
+let resolvedPythonBin: string | null | undefined = undefined;
+
+function detectPython3Binary(): Promise<string | null> {
+  if (resolvedPythonBin !== undefined) {
+    return Promise.resolve(resolvedPythonBin);
+  }
+  if (!existsSync(PYTHON_ENGINE_PATH)) {
+    resolvedPythonBin = null;
+    return Promise.resolve(null);
+  }
+
+  return new Promise((resolve) => {
+    const tryCandidate = (index: number) => {
+      if (index >= PYTHON_CANDIDATES.length) {
+        resolvedPythonBin = null;
+        resolve(null);
+        return;
+      }
+      const bin = PYTHON_CANDIDATES[index];
+      execFile(bin, ['--version'], { timeout: 2500 }, (err, stdout, stderr) => {
+        const versionText = `${stdout || ''}${stderr || ''}`;
+        if (!err && /Python\s+3\./i.test(versionText)) {
+          resolvedPythonBin = bin;
+          resolve(bin);
+          return;
+        }
+        tryCandidate(index + 1);
+      });
+    };
+    tryCandidate(0);
+  });
+}
 
 interface RateBucket {
   count: number;
@@ -36,10 +83,24 @@ function checkRateLimit(key: string, maxRequests: number, windowMs: number): boo
   return true;
 }
 
-function runPythonEngine(payload: Record<string, unknown>): Promise<Record<string, unknown>> {
+class PythonUnavailableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'PythonUnavailableError';
+  }
+}
+
+async function runPythonEngine(
+  payload: Record<string, unknown>
+): Promise<Record<string, unknown>> {
+  const pythonBin = await detectPython3Binary();
+  if (!pythonBin) {
+    throw new PythonUnavailableError('Interpretador Python 3 não encontrado neste servidor.');
+  }
+
   return new Promise((resolve, reject) => {
     const child = execFile(
-      'python3',
+      pythonBin,
       [PYTHON_ENGINE_PATH],
       {
         cwd: PYTHON_DIR,
@@ -48,18 +109,22 @@ function runPythonEngine(payload: Record<string, unknown>): Promise<Record<strin
       },
       (err, stdout, stderr) => {
         if (err) {
-          const message =
-            (err as NodeJS.ErrnoException).code === 'ENOENT'
-              ? 'Interpretador Python 3 não encontrado neste servidor.'
-              : err.killed
-                ? 'Tempo limite excedido na execução Python (8s).'
-                : stderr?.trim() || err.message;
+          if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
+            resolvedPythonBin = undefined;
+            reject(
+              new PythonUnavailableError('Interpretador Python 3 não encontrado neste servidor.')
+            );
+            return;
+          }
+          const message = err.killed
+            ? 'Tempo limite excedido na execução Python (8s).'
+            : stderr?.trim() || err.message;
           reject(new Error(message));
           return;
         }
         try {
           const parsed = JSON.parse(stdout) as Record<string, unknown>;
-          resolve(parsed);
+          resolve({ engineMode: 'python3', ...parsed });
         } catch {
           reject(new Error('Resposta inválida retornada pelo motor Python.'));
         }
@@ -168,8 +233,29 @@ async function createApp() {
       const result = await runPythonEngine(sanitizedPayload);
       res.json(result);
     } catch (err) {
+      if (err instanceof PythonUnavailableError) {
+        if (action === 'analyze') {
+          res.json(runAnalyzeFallback(sanitizedPayload));
+          return;
+        }
+        if (action === 'plsql') {
+          const fallbackRes = await runPlsqlFallback(
+            rows as Record<string, unknown>[],
+            columns,
+            String(sanitizedPayload.script ?? '')
+          );
+          res.json(fallbackRes);
+          return;
+        }
+        res.status(503).json({
+          code: 'PYTHON_UNAVAILABLE',
+          error:
+            'O ambiente de hospedagem atual não possui o interpretador Python 3 instalado para executar scripts customizados no Notebook. As análises estatísticas, modelagem e o console SQL/PL-SQL continuam funcionando normalmente pelo motor integrado Node.js.',
+        });
+        return;
+      }
       res.status(500).json({
-        error: err instanceof Error ? err.message : 'Falha ao executar o motor Python.',
+        error: err instanceof Error ? err.message : 'Falha ao executar o motor analítico.',
       });
     }
   });

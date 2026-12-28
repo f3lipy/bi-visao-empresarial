@@ -99,6 +99,7 @@ export interface HypothesisResult {
 
 export interface PythonAnalyzeResponse {
   error?: string;
+  engineMode?: 'python3' | 'node-fallback';
   pythonVersion?: string;
   rowCount: number;
   numericColumns: string[];
@@ -113,6 +114,7 @@ export interface PythonAnalyzeResponse {
 
 export interface PlsqlResponse {
   error?: string;
+  engineMode?: 'python3' | 'node-fallback';
   mode?: 'sql' | 'plsql';
   columns?: string[];
   rows?: Record<string, unknown>[];

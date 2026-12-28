@@ -90,7 +90,9 @@ export const CientificaOverview: React.FC<CientificaOverviewProps> = ({
               <>
                 <span aria-hidden="true">·</span>
                 <span className="font-mono tabular-nums text-cyan-800">
-                  Python {analysis.pythonVersion}
+                  {analysis.engineMode === 'node-fallback'
+                    ? `Motor Analítico ${analysis.pythonVersion}`
+                    : `Python ${analysis.pythonVersion}`}
                 </span>
               </>
             )}
@@ -103,7 +105,7 @@ export const CientificaOverview: React.FC<CientificaOverviewProps> = ({
           className="inline-flex items-center gap-1.5 self-start sm:self-auto px-3.5 py-2 rounded-md border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 transition-colors disabled:opacity-50 whitespace-nowrap"
         >
           <RefreshCw className={`w-3.5 h-3.5 text-cyan-700 ${loading ? 'animate-spin' : ''}`} />
-          <span>{loading ? 'Processando em Python...' : 'Recalcular em Python'}</span>
+          <span>{loading ? 'Processando...' : 'Recalcular análise'}</span>
         </button>
       </div>
 
