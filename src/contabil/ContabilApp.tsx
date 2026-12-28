@@ -5,6 +5,7 @@ import {
   Calculator,
   ClipboardCheck,
   FileSpreadsheet,
+  FlaskConical,
   LayoutDashboard,
   LogIn,
   LogOut,
@@ -37,6 +38,7 @@ interface ContabilAppProps {
   isDemo: boolean;
   onBackToEmpresarial: () => void;
   onOpenJuridico: () => void;
+  onOpenCientifica?: () => void;
   onRequestAuth: (mode?: AuthMode) => void;
   onSignOut?: () => void;
 }
@@ -107,6 +109,7 @@ export const ContabilApp: React.FC<ContabilAppProps> = ({
   isDemo,
   onBackToEmpresarial,
   onOpenJuridico,
+  onOpenCientifica,
   onRequestAuth,
   onSignOut,
 }) => {
@@ -368,7 +371,20 @@ export const ContabilApp: React.FC<ContabilAppProps> = ({
     >
       {/* Top Header */}
       <header className="sticky top-0 z-30 h-14 bg-[#132322] text-white border-b border-teal-950 px-3 sm:px-5 flex items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+          {onOpenCientifica && (
+            <button
+              type="button"
+              onClick={onOpenCientifica}
+              title="Abrir BI Visão Científica"
+              aria-label="Abrir BI Visão Científica"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-teal-800/80 bg-teal-950/70 hover:bg-teal-900/70 hover:border-cyan-500/60 text-xs font-medium text-slate-100 hover:text-cyan-300 transition-colors whitespace-nowrap shrink-0"
+            >
+              <FlaskConical className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+              <span className="hidden md:inline">BI Visão Científica</span>
+              <span className="md:hidden">Científica</span>
+            </button>
+          )}
           <span className="w-8 h-8 rounded-md bg-teal-600 text-white flex items-center justify-center shrink-0">
             <Calculator className="w-4 h-4 stroke-[2.2]" />
           </span>

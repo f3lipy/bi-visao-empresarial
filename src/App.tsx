@@ -4,6 +4,7 @@ import {
   Calculator,
   Database,
   Download,
+  FlaskConical,
   GitBranch,
   KeyRound,
   LogOut,
@@ -44,6 +45,7 @@ import { ExportModal } from './components/ExportModal';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { JuridicoApp } from './juridico/JuridicoApp';
 import { ContabilApp } from './contabil/ContabilApp';
+import { CientificaApp } from './cientifica/CientificaApp';
 import {
   auth,
   mapFirebaseAuthError,
@@ -117,22 +119,29 @@ export default function App() {
   const [showMobileInspector, setShowMobileInspector] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [showExport, setShowExport] = useState(false);
-  const resolveSystemFromHash = (): 'empresarial' | 'juridico' | 'contabil' => {
+  const resolveSystemFromHash = (): 'empresarial' | 'juridico' | 'contabil' | 'cientifica' => {
     if (typeof window === 'undefined') return 'empresarial';
     if (window.location.hash.startsWith('#/juridico')) return 'juridico';
     if (window.location.hash.startsWith('#/contabil')) return 'contabil';
+    if (window.location.hash.startsWith('#/cientifica')) return 'cientifica';
     return 'empresarial';
   };
 
-  const [activeSystem, setActiveSystem] = useState<'empresarial' | 'juridico' | 'contabil'>(
-    resolveSystemFromHash
-  );
+  const [activeSystem, setActiveSystem] = useState<
+    'empresarial' | 'juridico' | 'contabil' | 'cientifica'
+  >(resolveSystemFromHash);
   const [toast, setToast] = useState<string | null>(null);
 
-  const openSystem = (next: 'empresarial' | 'juridico' | 'contabil') => {
+  const openSystem = (next: 'empresarial' | 'juridico' | 'contabil' | 'cientifica') => {
     setActiveSystem(next);
     const targetHash =
-      next === 'juridico' ? '#/juridico' : next === 'contabil' ? '#/contabil' : '#/';
+      next === 'juridico'
+        ? '#/juridico'
+        : next === 'contabil'
+        ? '#/contabil'
+        : next === 'cientifica'
+        ? '#/cientifica'
+        : '#/';
     if (typeof window !== 'undefined' && window.location.hash !== targetHash) {
       window.location.hash = targetHash;
     }
@@ -716,6 +725,7 @@ export default function App() {
             }}
             onOpenEmpresarial={() => openSystem('empresarial')}
             onOpenContabil={() => openSystem('contabil')}
+            onOpenCientifica={() => openSystem('cientifica')}
           />
         </div>
       );
@@ -727,6 +737,7 @@ export default function App() {
         isDemo={isDemoAccount(session)}
         onBackToEmpresarial={() => openSystem('empresarial')}
         onOpenContabil={() => openSystem('contabil')}
+        onOpenCientifica={() => openSystem('cientifica')}
         onRequestAuth={(mode = 'login') => {
           setAuthMode(mode);
           void handleSignOut(mode);
@@ -752,6 +763,7 @@ export default function App() {
             }}
             onOpenEmpresarial={() => openSystem('empresarial')}
             onOpenJuridico={() => openSystem('juridico')}
+            onOpenCientifica={() => openSystem('cientifica')}
           />
         </div>
       );
@@ -763,6 +775,45 @@ export default function App() {
         isDemo={isDemoAccount(session)}
         onBackToEmpresarial={() => openSystem('empresarial')}
         onOpenJuridico={() => openSystem('juridico')}
+        onOpenCientifica={() => openSystem('cientifica')}
+        onRequestAuth={(mode = 'login') => {
+          setAuthMode(mode);
+          void handleSignOut(mode);
+        }}
+        onSignOut={() => {
+          void handleSignOut('login');
+        }}
+      />
+    );
+  }
+
+  if (activeSystem === 'cientifica') {
+    if (!session) {
+      return (
+        <div className="min-h-dvh w-full overflow-x-hidden bg-[#07090E]">
+          <AuthScreen
+            variant="cientifica"
+            initialMode={authMode}
+            onAuthenticated={(nextSession, notice) => {
+              setSession(nextSession);
+              setShowAccountMenu(false);
+              if (notice) showNotice(notice);
+            }}
+            onOpenEmpresarial={() => openSystem('empresarial')}
+            onOpenJuridico={() => openSystem('juridico')}
+            onOpenContabil={() => openSystem('contabil')}
+          />
+        </div>
+      );
+    }
+
+    return (
+      <CientificaApp
+        session={session}
+        isDemo={isDemoAccount(session)}
+        onBackToEmpresarial={() => openSystem('empresarial')}
+        onOpenJuridico={() => openSystem('juridico')}
+        onOpenContabil={() => openSystem('contabil')}
         onRequestAuth={(mode = 'login') => {
           setAuthMode(mode);
           void handleSignOut(mode);
@@ -787,6 +838,7 @@ export default function App() {
           }}
           onOpenJuridico={() => openSystem('juridico')}
           onOpenContabil={() => openSystem('contabil')}
+          onOpenCientifica={() => openSystem('cientifica')}
         />
       </div>
     );
@@ -810,6 +862,17 @@ export default function App() {
       <header className="sticky top-0 shrink-0 z-30 bg-white border-b border-neutral-200">
         <div className="h-12 px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => openSystem('cientifica')}
+              title="Abrir BI Visão Científica (Python & PL/SQL)"
+              aria-label="Abrir BI Visão Científica"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-cyan-500/40 bg-[#07090E] text-cyan-300 hover:bg-cyan-950 hover:text-cyan-200 hover:border-cyan-400 transition-colors text-[11px] font-semibold whitespace-nowrap shrink-0"
+            >
+              <FlaskConical className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+              <span className="hidden sm:inline">BI Visão Científica</span>
+              <span className="sm:hidden">Científica</span>
+            </button>
             <div className="flex items-center gap-2 shrink-0">
               <span className="w-7 h-7 rounded bg-amber-600 text-white flex items-center justify-center shrink-0">
                 <BarChart3 className="w-4 h-4 stroke-[2.2]" />

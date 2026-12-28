@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  FlaskConical,
   Scale,
 } from 'lucide-react';
 import {
@@ -36,7 +37,7 @@ import {
 } from '../utils/authDemo';
 import { PWAInstallButton } from './PWAInstallButton';
 
-export type AuthVariant = 'empresarial' | 'juridico' | 'contabil';
+export type AuthVariant = 'empresarial' | 'juridico' | 'contabil' | 'cientifica';
 
 interface AuthScreenProps {
   variant?: AuthVariant;
@@ -45,6 +46,7 @@ interface AuthScreenProps {
   onOpenEmpresarial?: () => void;
   onOpenJuridico?: () => void;
   onOpenContabil?: () => void;
+  onOpenCientifica?: () => void;
 }
 
 interface VariantVisualConfig {
@@ -136,6 +138,29 @@ const VARIANT_CONFIG: Record<AuthVariant, VariantVisualConfig> = {
     emailPlaceholder: 'contador@escritorio.cnt.br',
     illustrationLabel: 'Ilustração de fechamento mensal e composição por regime tributário',
   },
+  cientifica: {
+    name: 'BI Visão Científica',
+    bgClass: 'bg-[#07090E]',
+    iconBgClass: 'bg-cyan-600',
+    borderDividerClass: 'border-slate-800',
+    accentTextClass: 'text-cyan-300',
+    accentLinkClass: 'text-cyan-700 hover:text-cyan-900',
+    inputFocusClass: 'focus:border-cyan-600 focus:ring-cyan-600/30',
+    primaryBtnClass: 'bg-cyan-600 hover:bg-cyan-700',
+    demoHoverClass: 'hover:border-cyan-600 hover:text-cyan-900',
+    headline: 'Ciência de dados, Python e PL/SQL em precisão laboratorial.',
+    description:
+      'Execute estatística descritiva, regressão OLS, clusterização K-Means, blocos procedurais PL/SQL e scripts Python interativos diretamente sobre seus experimentos.',
+    bullets: [
+      'Motor Python 3 para regressão OLS, K-Means++ e testes t de Welch',
+      'Console SQL & PL/SQL em memória com pacotes e cursores analíticos',
+      'Matrizes de correlação Pearson/Spearman e importação CSV/JSON',
+    ],
+    loginSubtitle: 'Acesse o laboratório com Google, e-mail cadastrado ou conta de demonstração.',
+    registerSubtitle: 'Cadastre sua conta para iniciar sua bancada no BI Visão Científica.',
+    emailPlaceholder: 'pesquisador@laboratorio.org.br',
+    illustrationLabel: 'Ilustração de dispersão experimental e curva de regressão',
+  },
 };
 
 const GoogleIcon: React.FC = () => (
@@ -166,10 +191,17 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   onOpenEmpresarial,
   onOpenJuridico,
   onOpenContabil,
+  onOpenCientifica,
 }) => {
   const theme = VARIANT_CONFIG[variant];
   const BrandIcon =
-    variant === 'juridico' ? Scale : variant === 'contabil' ? Calculator : BarChart3;
+    variant === 'juridico'
+      ? Scale
+      : variant === 'contabil'
+      ? Calculator
+      : variant === 'cientifica'
+      ? FlaskConical
+      : BarChart3;
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
@@ -448,8 +480,32 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
 
   return (
     <div className={`min-h-dvh w-full flex flex-col ${theme.bgClass} text-white`}>
-      {/* Top-Right PWA Install Action */}
-      <div className="w-full max-w-[1320px] mx-auto px-6 sm:px-10 lg:px-14 pt-4 flex items-center justify-end shrink-0">
+      {/* Top Bar: Top-Left BI Visão Científica + Top-Right PWA Install */}
+      <div className="w-full max-w-[1320px] mx-auto px-6 sm:px-10 lg:px-14 pt-4 flex items-center justify-between gap-3 shrink-0">
+        <div>
+          {variant === 'cientifica' ? (
+            <button
+              type="button"
+              onClick={onOpenEmpresarial}
+              title="Voltar ao sistema BI Visão Empresarial"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-700 bg-slate-900 hover:bg-slate-800 hover:border-amber-500/60 text-xs font-medium text-slate-200 hover:text-amber-300 transition-colors whitespace-nowrap"
+            >
+              <BarChart3 className="w-3.5 h-3.5 shrink-0 text-amber-400" />
+              <span>BI Visão Empresarial</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenCientifica}
+              title="Abrir o sistema BI Visão Científica"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-white/15 bg-white/5 hover:bg-white/10 hover:border-cyan-400/60 text-xs font-medium text-slate-200 hover:text-cyan-300 transition-colors whitespace-nowrap"
+            >
+              <FlaskConical className="w-3.5 h-3.5 shrink-0 text-cyan-400" />
+              <span>BI Visão Científica</span>
+            </button>
+          )}
+        </div>
+
         <PWAInstallButton
           variant="footer"
           className="border-white/15 bg-white/5 hover:bg-white/10"
@@ -500,6 +556,37 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   <circle cx="256" cy="22" r="4" fill="#1f242e" stroke="#FDE68A" strokeWidth="1.8" />
                   <circle cx="256" cy="54" r="4" fill="#1f242e" stroke="#FDE68A" strokeWidth="1.8" />
                   <circle cx="256" cy="86" r="4" fill="#1f242e" stroke="#FDE68A" strokeWidth="1.8" />
+                </svg>
+              ) : variant === 'cientifica' ? (
+                <svg
+                  viewBox="0 0 320 116"
+                  className="w-full h-auto"
+                  role="img"
+                  aria-label={theme.illustrationLabel}
+                >
+                  <line x1="16" y1="98" x2="304" y2="98" stroke="#1E293B" strokeWidth="1" />
+                  <line x1="16" y1="62" x2="304" y2="62" stroke="#111827" strokeWidth="1" strokeDasharray="4 4" />
+                  <line x1="16" y1="26" x2="304" y2="26" stroke="#111827" strokeWidth="1" strokeDasharray="4 4" />
+                  <polygon
+                    points="26,88 300,16 300,38 26,96"
+                    fill="#06B6D4"
+                    fillOpacity="0.12"
+                  />
+                  <line x1="26" y1="92" x2="300" y2="27" stroke="#22D3EE" strokeWidth="2" />
+                  {[
+                    [34, 86],
+                    [58, 82],
+                    [78, 72],
+                    [106, 76],
+                    [134, 60],
+                    [162, 64],
+                    [194, 48],
+                    [222, 42],
+                    [254, 34],
+                    [286, 24],
+                  ].map(([cx, cy], idx) => (
+                    <circle key={idx} cx={cx} cy={cy} r="3.5" fill="#07090E" stroke="#67E8F9" strokeWidth="1.8" />
+                  ))}
                 </svg>
               ) : variant === 'contabil' ? (
                 <svg
@@ -982,7 +1069,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       <footer className={`w-full border-t ${theme.borderDividerClass} px-6 py-4 shrink-0`}>
         <div className="max-w-[1320px] mx-auto grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-2.5 text-center">
           <div className="flex justify-center md:justify-start">
-            {variant === 'empresarial' ? (
+            {variant === 'empresarial' || variant === 'cientifica' ? (
               <button
                 type="button"
                 onClick={onOpenJuridico}
