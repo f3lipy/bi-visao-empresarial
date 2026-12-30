@@ -125,6 +125,8 @@ export interface PlsqlResponse {
 
 export interface NotebookResponse {
   error?: string;
+  code?: string;
+  engineMode?: 'python3' | 'pyodide-wasm';
   stdout?: string;
   resultTable?: Record<string, unknown>[];
   resultChart?: { label: string; value: number }[];

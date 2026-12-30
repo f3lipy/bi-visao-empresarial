@@ -831,13 +831,14 @@ def execute_plsql_block(
 
 ALLOWED_AST_NODES = (
     ast.Module, ast.Expression, ast.Expr, ast.Assign, ast.AugAssign, ast.AnnAssign,
+    ast.NamedExpr,
     ast.Name, ast.Load, ast.Store, ast.Constant,
     ast.List, ast.Tuple, ast.Dict, ast.Set,
     ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.Compare, ast.IfExp,
     ast.Add, ast.Sub, ast.Mult, ast.Div, ast.FloorDiv, ast.Mod, ast.Pow,
     ast.UAdd, ast.USub, ast.Not, ast.And, ast.Or,
-    ast.Eq, ast.NotEq, ast.Lt, ast.LtE, ast.Gt, ast.GtE, ast.In, ast.NotIn,
-    ast.Subscript, ast.Slice, ast.Attribute, ast.Call,
+    ast.Eq, ast.NotEq, ast.Lt, ast.LtE, ast.Gt, ast.GtE, ast.Is, ast.IsNot, ast.In, ast.NotIn,
+    ast.Subscript, ast.Slice, ast.Attribute, ast.Call, ast.keyword,
     ast.ListComp, ast.DictComp, ast.SetComp, ast.GeneratorExp, ast.comprehension,
     ast.For, ast.If, ast.Break, ast.Continue, ast.Pass, ast.Return, ast.FunctionDef,
     ast.arguments, ast.arg, ast.JoinedStr, ast.FormattedValue,

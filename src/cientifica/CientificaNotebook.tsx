@@ -10,6 +10,7 @@ import {
 } from 'recharts';
 import { Play, Terminal } from 'lucide-react';
 import type { NotebookResponse, ScientificDataset } from './types';
+import { isPyodideLoaded, runNotebookInPyodide } from './pyodideRunner';
 
 interface CientificaNotebookProps {
   dataset: ScientificDataset | null;
@@ -25,12 +26,14 @@ export const CientificaNotebook: React.FC<CientificaNotebookProps> = ({
   numericColumns,
 }) => {
   const [running, setRunning] = useState(false);
+  const [statusNote, setStatusNote] = useState<string | null>(null);
   const [result, setResult] = useState<NotebookResponse | null>(null);
 
   const handleRun = async (codeOverride?: string) => {
     const script = codeOverride ?? code;
     if (!script.trim() || running) return;
     setRunning(true);
+    setStatusNote(null);
     try {
       const res = await fetch('/api/cientifica/execute', {
         method: 'POST',
@@ -43,7 +46,34 @@ export const CientificaNotebook: React.FC<CientificaNotebookProps> = ({
         }),
       });
       const data = (await res.json()) as NotebookResponse;
-      setResult(data);
+
+      if (data.code === 'PYTHON_UNAVAILABLE' || res.status === 503) {
+        setStatusNote(
+          isPyodideLoaded()
+            ? 'Executando Python 3 (WebAssembly) no navegador...'
+            : 'Inicializando Python 3 (WebAssembly) no navegador pela primeira vez...'
+        );
+        try {
+          const wasmResult = await runNotebookInPyodide(
+            script,
+            dataset?.rows ?? [],
+            dataset?.columns ?? []
+          );
+          setResult(wasmResult);
+        } catch (wasmErr) {
+          setResult({
+            error:
+              wasmErr instanceof Error
+                ? wasmErr.message
+                : 'Não foi possível inicializar o runtime Python WebAssembly.',
+          });
+        } finally {
+          setStatusNote(null);
+        }
+        return;
+      }
+
+      setResult({ engineMode: 'python3', ...data });
     } catch {
       setResult({ error: 'Falha de conexão com o runtime Python.' });
     } finally {
@@ -176,12 +206,23 @@ else:
 
         <div className="xl:col-span-6 space-y-4">
           <div className="bg-[#0B111B] border border-slate-800 rounded-lg overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-slate-800 flex items-center gap-2 text-xs font-mono text-slate-300">
-              <Terminal className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Saída Python (stdout)</span>
+            <div className="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between gap-2 text-xs font-mono text-slate-300">
+              <div className="flex items-center gap-2">
+                <Terminal className="w-3.5 h-3.5 text-cyan-400" />
+                <span>Saída Python (stdout)</span>
+              </div>
+              {result?.engineMode && (
+                <span className="text-[11px] text-cyan-300">
+                  {result.engineMode === 'pyodide-wasm'
+                    ? 'Python 3 (WebAssembly)'
+                    : 'Python 3 (Servidor)'}
+                </span>
+              )}
             </div>
             <pre className="p-4 font-mono text-xs text-slate-200 whitespace-pre-wrap max-h-[200px] overflow-y-auto leading-relaxed">
-              {result?.error
+              {statusNote
+                ? statusNote
+                : result?.error
                 ? result.error
                 : result?.stdout ||
                   'Clique em Rodar Python ou escolha um script pronto ao lado.'}
